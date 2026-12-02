@@ -92,9 +92,9 @@ schuur                   kabel 2 x 2,5 mm², ~7-10 m          chalet (bovenkamer
 - **Gevolg:** zonder maatregel kan een voeding van 250 W bij de inschakelpiek in hiccup gaan. Dan starten de Orion, de ESP32 en de kachel telkens opnieuw op, juist in de koudste nacht. Het vermogen van de Orion (240 W) is de bovengrens. Een voeding die die grens altijd aankan, moet ongeveer 290 W leveren.
 - **Keuze, zachte start (9-11-2026):** de controller stuurt de kachel via PWM op GPIO 23 (LEDC, 20 kHz). Na elke inschakeling loopt het vermogen op van 30 % naar het maximum. In de webinterface stel je in:
   - "Verwarmer zachte start" (standaard 60 s, 0 = uit);
-  - "Verwarmer maximaal vermogen" (standaard 100 %).
+  - "Verwarmer maximaal vermogen" (standaard 65 % sinds 2-12-2026, tot de verwarmeruitgang op 100 % getest is).
   - De gemiddelde stroom blijft daardoor tijdens het opwarmen laag. De piekstroom per PWM-puls blijft wel even hoog, maar die vangen de condensatoren en de regeling van de Orion op (aanname).
-- **Aanname, fan in de kachel:** als de FABULETTA een ingebouwde fan op dezelfde voeding heeft, krijgt die fan ook PWM. Controleer dat bij levering. Bromt of stopt de fan tijdens de zachte start, overleg dan.
+- **Kachel (keuze 2-12-2026, besteld):** BuyWeek PTC-ventilatorkachel 12 V 100 W, 60 x 60 x 42 mm (Amazon B0BGJ4PT8Z). Het element gaat op J2 (PWM), de ventilator apart op J5 met een vaste 12 V: hij draait mee zolang het element stroom krijgt, plus 60 s. Controleer bij levering of er 4 draden uit komen; zijn het er 2, maak de ventilatordraden dan los van het element. Zet een thermische zekering (ca. 120-150 °C) op het aluminium, in serie met het element.
 - **Test:** zet de kachel bij de eerste vorst een keer aan en kijk of alles blijft draaien. Gaat de voeding toch in hiccup, verleng dan de zachte start of verlaag het maximale vermogen, bijvoorbeeld naar 80 %.
 
 ### Kabel schuur naar chalet

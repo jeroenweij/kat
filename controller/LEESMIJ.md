@@ -31,8 +31,8 @@ cd esphome && esphome run kattenmat.yaml     # eerste keer via USB-serieel op J6
 | 35 | NTC 4 | 13 | Segment 4 |
 | 32 | NTC 5 | 4 | Segment 5 |
 | 33 | 12 V-bewaking (100k/18k) | 17 | Hoofdschakelaar mat (P-FET) |
-| 21 / 22 | I2C: INA226 (0x40) en SHT40 | 23 | Ruimteverwarmer (UCC27511 + IRLB8721, of DC-SSR op J3) |
-| 16 | 1-wire DS18B20 buiten | 18 | Ventilator |
+| 21 / 22 | I2C: INA226 (0x40) en SHT3x (kamer, 0x44) | 23 | Ruimteverwarmer (UCC27511 + IRLB8721, of DC-SSR op J3) |
+| 16 | 1-wire DS18B20 buiten | 18 | Ventilator van de verwarmer (J5) |
 | 19 | Status-LED | 0 / EN | BOOT- en EN-knop, programmeerheader J6 |
 
 Alleen ADC1 (ADC2 werkt niet met wifi). GPIO 0, 2, 5, 12, 14 en 15 zijn bewust vrij gelaten (strapping, pulsen bij het opstarten).
@@ -48,11 +48,16 @@ Matconnector J4 (12-polig): 1 MAT+ (via de bimetaalschakelaar in de mat), 2-6 se
 - Fouten blijven bewaard na een herstart; wissen met de knop "Fouten wissen" nadat je de oorzaak hebt gevonden.
 - De stroomcontrole werkt bij elk schakelmoment van de langzame PWM (perioden 17-31 s, verschillend per segment,
   zodat ze zelden tegelijk schakelen; bij gelijktijdig schakelen wordt die meting overgeslagen).
-- Mat alleen actief als de kamer kouder is dan "Mat alleen onder kamertemp." (standaard 15 °C, hysterese 0,5 °C).
-  Zonder kamersensor blijft de mat beschikbaar (de eigen beveiligingen blijven werken). Bij het hervatten wordt de
-  integraal van de PID's gewist, zodat er geen doorschot is.
+- Mat altijd actief, met twee streefwaarden (keuze 2-12-2026): kamer kouder dan "Mat warm onder kamertemp."
+  (standaard 15 °C, hysterese 0,5 °C) geeft "Mat streefwaarde (kamer koud)" (standaard 32 °C), anders
+  "Mat streefwaarde (kamer warm)" (standaard 20 °C), zodat de kat nooit op een koude mat ligt. Zonder kamersensor
+  de warme stand. Bij elke wissel wordt de integraal van de PID's gewist, zodat er geen doorschot is.
+- Ventilator van de verwarmer (keuze 2-12-2026): het PTC-element (4 draden, element en ventilator apart) gaat op
+  J2, de ventilator op J5 met een vaste 12 V. Hij draait zolang het element stroom krijgt en 60 s na. Dit vervangt
+  de ventilator op hygrostaat. Een thermische zekering (ca. 120-150 °C) op het element, in serie, blijft nodig voor
+  het geval de ventilator uitvalt.
 - Ruimteverwarmer, zachte start: de verwarmer gaat via PWM (LEDC, 20 kHz op GPIO 23) en loopt na elke inschakeling
-  in 60 s op van 30 % naar het maximum (instelbaar, 0 = uit; maximum standaard 100 %). Dit beperkt de inschakelpiek
+  in 60 s op van 30 % naar het maximum (instelbaar, 0 = uit; maximum standaard 65 %, keuze 2-12-2026, tot de verwarmeruitgang op 100 % getest is). Dit beperkt de inschakelpiek
   voor de 24 V-voeding van 250 W. Zie `VOEDING.md`.
 - Ruimteverwarmer (PTC): aan onder de streefwaarde (standaard 8 °C, aan onder 7,5 en uit boven 9 °C), minimaal 2 min
   tussen schakelen, maximaal 60 min aan en dan 10 min pauze; uit als de kamersensor ontbreekt. De buitentemperatuur

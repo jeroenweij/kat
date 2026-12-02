@@ -10,9 +10,9 @@ Vink af wat klaar is en noteer meetwaarden in de tabellen, zodat een volgende se
 
 ## 0. Voorbereiding (kan al vóór de levering)
 
-- [ ] **[Claude]** ESPHome installeren in een venv en `kattenmat.yaml` compileren met de actuele ESPHome-versie
+- [x] **[Claude]** ESPHome installeren in een venv en `kattenmat.yaml` compileren met de actuele ESPHome-versie
       (`pip install esphome`, `esphome compile kattenmat.yaml`). Waarschuwingen of verouderde opties oplossen.
-- [ ] **[jij]** Gegevens voor `esphome/secrets.yaml` aanleveren: wifi-naam en -wachtwoord van het netwerk bij
+- [x] **[jij]** Gegevens voor `esphome/secrets.yaml` aanleveren: wifi-naam en -wachtwoord van het netwerk bij
       het chalet. **[Claude]** maakt `secrets.yaml` aan (api-sleutel en wachtwoorden genereren). Blijft buiten git.
 - [ ] **[Claude]** `LEESMIJ.md` bijwerken naar de print zoals besteld:
       - matconnector J4 bestaat niet meer: per segment een 4-polige connector U5–U9, bimetaal op P1;
@@ -85,16 +85,40 @@ Aansluiten van de USB-serieel adapter op J6 (opschrift BO-EN-3V-RX-TX-GD):
 | TX | RX (de RX van de ESP) |
 | 3V3 | **niet aansluiten**; de print krijgt 12 V via J1 |
 
-- [ ] **[jij]** Print aan 12 V. Op de print: BOOT ingedrukt houden, EN kort indrukken, BOOT loslaten
+- [x] **[jij]** Print aan 12 V. Op de print: BOOT ingedrukt houden, EN kort indrukken, BOOT loslaten
       (download-modus). Een adapter zonder DTR/RTS-aansluiting heeft dit altijd nodig.
-- [ ] **[Claude]** `esphome run kattenmat.yaml --device /dev/ttyUSB0` (poort controleren met `ls /dev/ttyUSB* /dev/ttyACM*`).
+- [x] **[Claude]** `esphome run kattenmat.yaml --device /dev/ttyUSB0` (poort controleren met `ls /dev/ttyUSB* /dev/ttyACM*`).
       Daarna EN indrukken om op te starten en de log lezen.
-- [ ] **[Claude]** Controleren in de log:
+- [x] **[Claude]** Controleren in de log:
       - wifi verbonden;
       - I2C-scan vindt de INA226 op 0x40 (en de SHT40 op 0x44 zodra die aangesloten is);
       - geen bootloop.
 - [ ] Vanaf nu gaan updates via wifi (OTA): `esphome run kattenmat.yaml --device kattenmat.local`.
       Webinterface: http://kattenmat.local.
+
+### Stand 28-11-2026
+
+- ESPHome 2026.11.1 in `~/.venvs/esphome` (gemaakt met `python3 -m venv --without-pip` plus get-pip, omdat
+  `python3.14-venv` ontbrak). Starten: `~/.venvs/esphome/bin/esphome ...`.
+- Adapter: FTDI FT232 op `/dev/ttyUSB0`, alleen GND/TX/RX; 3V3 van de adapter niet gebruiken (te zwak, voedt
+  3V3 van achteren). RTS/DTR zitten niet aan EN/BOOT: download-modus en opstarten altijd met de knoppen.
+  J6 pin 2 = TXD (U1-35) naar adapter-RX, J6 pin 3 = RXD (U1-34) naar adapter-TX.
+- Eerst geen enkele seriële uitvoer: oorzaak waren kortsluitingen tussen pinnen van U1 (handgesoldeerd), verholpen.
+  Daarna veel verbrande flux rond U1 zichtbaar; schoonmaken met IPA.
+- Chip: ESP32-D0WD-V3 rev 3.1, 4 MB flash, MAC 20:9b:a9:67:f6:70. Geflasht en opgestart, geen bootloop.
+- Wifi verbonden, IP 192.168.1.167 (DHCP), `kattenmat.local` bereikbaar, signaal −63 dBm op de werkplek.
+- I2C-scan: INA226 op 0x40 gevonden. SHT40 en DS18B20 nog niet aangesloten (fout verwacht).
+- Spanning op 12 V-labvoeding: INA226 11,98 V, ADC 12,2–12,3 V (nog vergelijken met de multimeter, stap 5).
+- NTC-ingangen open: −28,2 °C, alle 5 segmenten gaan na 5 metingen in fout ("segment n uit"). Werkt zoals bedoeld.
+- Kamersensor op J7 is een **SHT3x** (niet de SHT40 uit het ontwerp): config omgezet naar `platform: sht3xd`,
+  leest 24,1 °C / 41,9 % RV. Zelfde adres 0x44, geen printwijziging.
+- Fout in de software gevonden en opgelost (29-11-2026): werd de mat actief terwijl de slow_pwm al 'aan' stond
+  (bijv. 100 %), dan kwam er geen flank uit->aan en bleven de segment-FETs uit. Nu zet de hoofdschakelaar de PWM
+  van een segment even op 0 zodra het weer mag verwarmen (ook na "Fouten wissen").
+- Mat aangesloten, alle 5 segmenten: samen 1,66 A (0,33 A per segment, past bij 36 Ω), alle NTC's stijgen,
+  geen fouten. Voedingsspanning op de INA zakt van 11,98 naar 11,77 V onder deze last (labvoeding en snoeren).
+- Webinterface bewust zonder inlog (keuze gebruiker, alleen thuisnetwerk).
+- Ruststroom met wifi: nog meten (voor het flashen 7 mA op 12 V, ESP in ROM-modus).
 
 ## 5. Functietest per blok (nog zonder mat en verwarmer)
 
@@ -104,7 +128,7 @@ handmatige schakelaars per uitgang; die gaat er daarna weer uit.
 
 | Blok | Test | Verwacht | OK |
 |---|---|---|---|
-| Accuspanning | INA226 en ADC (GPIO33) vergelijken met de multimeter op J1 | verschil < 0,1 V (INA) en < 0,3 V (ADC) | |
+| Accuspanning | INA226 en ADC (GPIO33) vergelijken met de multimeter op J1 | verschil < 0,1 V (INA) en < 0,3 V (ADC) | OK 28-11: multimeter 11,96 V, INA 11,98 V, ADC na kalibratie (×6,35) 11,8–11,9 V |
 | SHT40 (J7: 3V-DA-CL-GD) | aansluiten, waarde bekijken | plausibele temperatuur en RV | |
 | DS18B20 (J8: 3V-OW-GD) | aansluiten | buitentemperatuur zichtbaar | |
 | NTC-ingangen 1–5 | 10 kΩ op U5–U9 pin 3 ↔ pin 4 | ≈ 25 °C | |
@@ -142,10 +166,8 @@ Per segment: MAT+ op pin 1 via de bimetaalschakelaar op P1, segment-min op pin 2
 - [ ] **[Claude]** PID-autotune per segment met de mat in de echte opbouw (kussen of deken erop), parameters
       overnemen in `segment.yaml`.
 - [ ] **[jij]** Streefwaarden in de webinterface instellen. Standaard:
-      - mat 34 °C;
-      - mat alleen onder kamertemperatuur 15 °C;
-      - verwarmer onder 8 °C;
-      - ventilator boven 75 % RV.
+      - mat 32 °C als de kamer onder 15 °C is, anders 20 °C;
+      - verwarmer onder 8 °C (de ventilator op J5 draait mee, plus 60 s na).
 - [ ] **[jij + Claude]** Spanningsgrenzen controleren met de Orion als voeding: verwarmer uit onder 11,5 V, mat uit
       onder 11,3 V. Meten wat de INA226 ziet met de verwarmer aan; die moet ruim boven 11,9 V blijven, anders
       valt de verwarmer af of komt hij niet terug.

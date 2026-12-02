@@ -1,8 +1,8 @@
-# Kattenchalet: controller voor de verwarmde mat (5 segmenten), PTC-verwarmer en ventilator.
+# Kattenchalet: controller voor de verwarmde mat (5 segmenten), PTC-verwarmer en de ventilator van de verwarmer.
 # Voeding (9-11-2026): 24 V uit de schuur, in de chalet naar vaste 12,2 V (Orion-Tr 24/12-20), zie ../VOEDING.md.
 # Bij lage voedingsspanning valt eerst de verwarmer af, dan de mat. De grenzen staan nu laag, als vangnet
 # onder de 12,2 V van de Orion; in fase 2 (accu van 24 V in de schuur) volgt een 24 V-meting.
-# Hoort bij controller/kattenmat.kicad_sch. Webinterface op http://kattenmat.local (wachtwoord in secrets.yaml).
+# Hoort bij controller/kattenmat.kicad_sch. Webinterface op http://kattenmat.local (zonder inlog).
 #
 # Veiligheid: de ESP regelt zelfstandig; wifi is alleen om mee te kijken en in te stellen.
 # De bimetaalschakelaar van 45 °C in de mat staat los van deze software en blijft verplicht.
@@ -46,9 +46,7 @@ ota:
 web_server:
   port: 80
   version: 3
-  auth:
-    username: !secret web_user
-    password: !secret web_password
+  # Bewust zonder inlog (28-11-2026, keuze gebruiker): alleen bereikbaar op het thuisnetwerk.
 
 status_led:
   pin: GPIO19
@@ -93,7 +91,7 @@ globals:
 i2c:
   sda: GPIO21
   scl: GPIO22
-  frequency: 50kHz            # SHT40 zit op een kabel
+  frequency: 50kHz            # SHT3x zit op een kabel
 
 one_wire:
   - platform: gpio
@@ -150,10 +148,13 @@ sensor:
     attenuation: 12db
     update_interval: 10s
     filters:
-      - multiply: 6.556       # (100k + 18k) / 18k
+      - multiply: 6.35        # (100k + 18k) / 18k = 6,556, gekalibreerd 28-11-2026: multimeter 11,96 V, ADC gaf 12,35 V
+      - sliding_window_moving_average:
+          window_size: 6
+          send_every: 1
     accuracy_decimals: 1
 
-  - platform: sht4x
+  - platform: sht3xd          # sensor is een SHT3x (28-11-2026), niet de SHT40 uit het ontwerp
     update_interval: 10s
     temperature:
       id: t_room
@@ -173,21 +174,25 @@ sensor:
 
 number:
   - platform: template
-    id: mat_sp
-    name: "Mat streefwaarde"
+    id: mat_sp_koud               # nieuwe id (was mat_sp, 34 °C), zodat de nieuwe beginwaarde ook na een eerdere flash geldt
+    name: "Mat streefwaarde (kamer koud)"
     optimistic: true
     restore_value: true
-    initial_value: 34
+    initial_value: 32
     min_value: 25
     max_value: 38
     step: 0.5
     unit_of_measurement: "°C"
-    on_value:
-      - climate.control: { id: pid_1, target_temperature: !lambda "return x;" }
-      - climate.control: { id: pid_2, target_temperature: !lambda "return x;" }
-      - climate.control: { id: pid_3, target_temperature: !lambda "return x;" }
-      - climate.control: { id: pid_4, target_temperature: !lambda "return x;" }
-      - climate.control: { id: pid_5, target_temperature: !lambda "return x;" }
+  - platform: template
+    id: mat_sp_rust
+    name: "Mat streefwaarde (kamer warm)"
+    optimistic: true
+    restore_value: true
+    initial_value: 20             # keuze gebruiker 2-12-2026: de mat niet koud laten worden, maar ook niet warm stoken
+    min_value: 15
+    max_value: 30
+    step: 0.5
+    unit_of_measurement: "°C"
   - platform: template
     id: kachel_ramp
     name: "Verwarmer zachte start (0 = uit)"
@@ -199,11 +204,11 @@ number:
     step: 5
     unit_of_measurement: "s"
   - platform: template
-    id: kachel_max
+    id: kachel_max_pct            # nieuwe id (was kachel_max, 100 %), zodat de nieuwe beginwaarde ook na een eerdere flash geldt
     name: "Verwarmer maximaal vermogen"
     optimistic: true
     restore_value: true
-    initial_value: 100            # verlagen als de voeding ook na de zachte start in hiccup gaat
+    initial_value: 65             # keuze gebruiker 2-12-2026: 100 W-kachel op 65 % tot Q7, J2 en de banen getest zijn
     min_value: 30
     max_value: 100
     step: 5
@@ -220,7 +225,7 @@ number:
     unit_of_measurement: "°C"
   - platform: template
     id: mat_kamer_max
-    name: "Mat alleen onder kamertemp."
+    name: "Mat warm onder kamertemp."
     optimistic: true
     restore_value: true
     initial_value: 15
@@ -228,16 +233,6 @@ number:
     max_value: 25
     step: 0.5
     unit_of_measurement: "°C"
-  - platform: template
-    id: rv_aan
-    name: "Ventilator aan boven RV"
-    optimistic: true
-    restore_value: true
-    initial_value: 75
-    min_value: 50
-    max_value: 95
-    step: 1
-    unit_of_measurement: "%"
 
   - platform: template
     id: bat_kachel_min
@@ -300,7 +295,7 @@ text_sensor:
       bool f[5] = {id(seg1_fault), id(seg2_fault), id(seg3_fault), id(seg4_fault), id(seg5_fault)};
       for (int i = 0; i < 5; i++) if (f[i]) s += "segment " + std::to_string(i + 1) + " uit; ";
       if (!id(mat_aan).state) s += "mat handmatig uit; ";
-      else if (!id(kamer_koud)) s += "mat in rust (kamer warm genoeg); ";
+      else if (!id(kamer_koud)) s += "mat op ruststand (kamer warm genoeg); ";
       if (!id(bat_ok_mat)) s += "ACCU LEEG: mat en verwarmer uit; ";
       else if (!id(bat_ok_kachel)) s += "accu laag: verwarmer uit; ";
       if (std::isnan(id(t_room).state)) s += "kamersensor ontbreekt; ";
@@ -352,10 +347,26 @@ interval:
             }
           }
 
-          // mat alleen als de kamer koud is (hysterese 0,5 °C); zonder kamersensor blijft de mat beschikbaar
+          // streefwaarde: warm (32 °C) als de kamer koud is, anders de ruststand (20 °C), zodat de mat nooit
+          // helemaal afkoelt (keuze gebruiker 2-12-2026). Hysterese 0,5 °C; zonder kamersensor de warme stand.
           float tr = id(t_room).state, tm = id(mat_kamer_max).state;
+          bool was_koud = id(kamer_koud);
           if (std::isnan(tr) || tr < tm - 0.5f) id(kamer_koud) = true;
           else if (tr > tm + 0.5f) id(kamer_koud) = false;
+          float sp = id(kamer_koud) ? id(mat_sp_koud).state : id(mat_sp_rust).state;
+          climate::Climate *pid[5] = {id(pid_1), id(pid_2), id(pid_3), id(pid_4), id(pid_5)};
+          if (!std::isnan(sp)) for (int i = 0; i < 5; i++) {
+            if (std::fabs(pid[i]->target_temperature - sp) > 0.05f) {
+              auto call = pid[i]->make_call();
+              call.set_target_temperature(sp);
+              call.perform();
+            }
+          }
+          if (was_koud != id(kamer_koud)) {
+            // geen opgebouwde integraal meenemen naar de andere streefwaarde
+            id(pid_1)->reset_integral_term(); id(pid_2)->reset_integral_term(); id(pid_3)->reset_integral_term();
+            id(pid_4)->reset_integral_term(); id(pid_5)->reset_integral_term();
+          }
 
           // accu: eerst valt de verwarmer af, daarna de mat. INA226 is leidend, de ADC is reserve.
           float vb = std::isnan(id(v_ina).state) ? id(v_12).state : id(v_ina).state;
@@ -367,7 +378,7 @@ interval:
           }
 
           // hoofdschakelaar
-          bool on = id(mat_aan).state && id(mat_ok) && id(kamer_koud) && id(bat_ok_mat);
+          bool on = id(mat_aan).state && id(mat_ok) && id(bat_ok_mat);
           if (on && !id(mat_actief)) {
             // geen opgebouwde integraal meenemen uit de rustperiode
             id(pid_1)->reset_integral_term(); id(pid_2)->reset_integral_term(); id(pid_3)->reset_integral_term();
@@ -377,8 +388,19 @@ interval:
           if (on) id(mat_main).turn_on(); else id(mat_main).turn_off();
           esphome::gpio::GPIOBinaryOutput *fet[5] = {id(fet_1), id(fet_2), id(fet_3), id(fet_4), id(fet_5)};
           for (int i = 0; i < 5; i++) if (!on || *fault[i]) fet[i]->turn_off();
+          // slow_pwm schakelt de FET alleen bij een flank uit->aan. Mag een segment weer verwarmen (mat actief,
+          // fout gewist) terwijl de PWM al 'aan' staat, dan komt die flank nooit (bijv. bij 100 %). Daarom de PWM
+          // dan even op 0 zetten; de PID schrijft binnen 1 s opnieuw, en dan volgen inschakelen en stroomcontrole.
+          static bool mocht[5] = {false, false, false, false, false};
+          output::FloatOutput *pwm[5] = {id(pwm_1), id(pwm_2), id(pwm_3), id(pwm_4), id(pwm_5)};
+          for (int i = 0; i < 5; i++) {
+            bool mag = on && !*fault[i];
+            if (mag && !mocht[i]) pwm[i]->set_level(0.0f);
+            mocht[i] = mag;
+          }
 
   # Ruimteverwarmer (PTC): aan onder de streefwaarde (standaard 8 °C) met hysterese, max. 60 min aan, dan 10 min pauze.
+  # De ventilator op J5 draait mee zolang het element stroom krijgt, plus 60 s nadraaien.
   # Zachte start: na elke inschakeling loopt de PWM in "zachte start" seconden op van 30 % naar het maximum.
   - interval: 1s
     then:
@@ -396,7 +418,7 @@ interval:
           if (want != id(kachel_on) && may_switch) { id(kachel_on) = want; changed = now; }
           float duty = 0.0f;
           if (id(kachel_on)) {
-            float vmax = id(kachel_max).state / 100.0f, ramp = id(kachel_ramp).state * 1000.0f;
+            float vmax = id(kachel_max_pct).state / 100.0f, ramp = id(kachel_ramp).state * 1000.0f;
             if (std::isnan(vmax)) vmax = 1.0f;
             duty = vmax;
             if (!std::isnan(ramp) && ramp > 0.0f && now - changed < ramp)
@@ -404,12 +426,10 @@ interval:
           }
           id(heat_out).set_level(duty);
 
-  # Ventilator op hygrostaat (detail 7 van het bouwplan).
-  - interval: 10s
-    then:
-      - lambda: |-
-          float rh = id(rh_room).state;
-          if (std::isnan(rh)) id(fan_on) = false;
-          else if (rh > id(rv_aan).state) id(fan_on) = true;
-          else if (rh < id(rv_aan).state - 10.0f) id(fan_on) = false;
+          // Ventilator van de verwarmer op J5 (keuze gebruiker 2-12-2026, vervangt de hygrostaat): altijd aan als
+          // het element stroom krijgt, en 60 s na, zodat het element niet zonder luchtstroom heet wordt.
+          static uint32_t heat_last = 0;
+          static bool ooit = false;
+          if (duty > 0.0f) { heat_last = now; ooit = true; }
+          id(fan_on) = ooit && now - heat_last < 60000;
           if (id(fan_on)) id(fan_out).turn_on(); else id(fan_out).turn_off();

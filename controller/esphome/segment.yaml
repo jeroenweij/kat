@@ -80,7 +80,7 @@ climate:
     id: pid_${n}
     name: "Segment ${n}"
     sensor: t_${n}
-    default_target_temperature: 34°C
+    default_target_temperature: 32°C
     heat_output: pwm_${n}
     visual:
       min_temperature: 20°C
