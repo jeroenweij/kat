@@ -8,16 +8,13 @@ Monitoren en instellen via de webinterface. De ESPHome-API staat uit (2-12-2026)
 
 | Bestand | Inhoud |
 |---|---|
-| `maak_schema.py` | Genereert `kattenmat.kicad_sch` (KiCad 9). Pas het script aan, niet het schema, zolang het nog gegenereerd wordt |
-| `kattenmat.kicad_sch`, `.kicad_pro` | Schema; verbindingen via netlabels. ERC: 0 fouten, 0 waarschuwingen |
-| `kattenmat_schema.pdf` | Afdruk van het schema |
+| (niet in de repo) | Het echte schema en de print zijn in EasyEDA gemaakt. Het gegenereerde KiCad-schema (`maak_schema.py`) is niet gebruikt |
 | `esphome/kattenmat.yaml` | ESPHome-configuratie (gevalideerd met ESPHome 2026.10.2) |
 | `esphome/segment.yaml` | Pakket per segment: NTC, MOSFET, PID, stroomcontrole |
 | `VOEDING.md` | Voeding vanuit de schuur (24 V, Orion-Tr naar 12,2 V), later een 24 V-accu met zon en noodstroom in de schuur; energiebehoefte |
 | `esphome/secrets.yaml.example` | Kopieer naar `secrets.yaml` (staat in .gitignore) |
 
 ```bash
-python3 maak_schema.py && kicad-cli sch erc kattenmat.kicad_sch
 cd esphome && esphome run kattenmat.yaml     # eerste keer via USB-serieel op J6, daarna OTA
 ```
 
