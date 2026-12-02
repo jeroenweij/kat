@@ -3,7 +3,7 @@
 # De Orion levert altijd 12,2 V, dus de mat heeft geen spanningsgrens meer (2-12-2026). Alleen de verwarmer valt af
 # als de 12 V toch zakt (Orion in stroomgrens of storing), zodat de ESP en de mat blijven werken.
 # In fase 2 (accu van 24 V in de schuur) volgt een 24 V-meting op GPIO 33 voor de accu.
-# Schema en print in EasyEDA (niet in de repo). Webinterface op http://kattenmat.local (zonder inlog).
+# Schema en print in EasyEDA, export in ../Hardware/. Webinterface op http://kattenmat.local (zonder inlog).
 #
 # Veiligheid: de ESP regelt zelfstandig; wifi is alleen om mee te kijken en in te stellen.
 # De bimetaalschakelaar van 45 °C in de mat staat los van deze software en blijft verplicht.

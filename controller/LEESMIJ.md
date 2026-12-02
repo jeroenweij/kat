@@ -8,7 +8,7 @@ Monitoren en instellen via de webinterface. De ESPHome-API staat uit (2-12-2026)
 
 | Bestand | Inhoud |
 |---|---|
-| (niet in de repo) | Het echte schema en de print zijn in EasyEDA gemaakt. Het gegenereerde KiCad-schema (`maak_schema.py`) is niet gebruikt |
+| `Hardware/` | Export uit EasyEDA, waar het echte schema en de print gemaakt zijn: `SCH.pdf`, `BOM.csv` (UTF-16), `Netlist.net`, `Gerber.zip` (4 lagen). Het gegenereerde KiCad-schema (`maak_schema.py`) is niet gebruikt |
 | `esphome/kattenmat.yaml` | ESPHome-configuratie (gevalideerd met ESPHome 2026.10.2) |
 | `esphome/segment.yaml` | Pakket per segment: NTC, MOSFET, PID, stroomcontrole |
 | `VOEDING.md` | Voeding vanuit de schuur (24 V, Orion-Tr naar 12,2 V), later een 24 V-accu met zon en noodstroom in de schuur; energiebehoefte |
