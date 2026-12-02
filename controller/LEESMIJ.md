@@ -63,8 +63,8 @@ Matconnector J4 (12-polig): 1 MAT+ (via de bimetaalschakelaar in de mat), 2-6 se
   tussen schakelen, maximaal 60 min aan en dan 10 min pauze; uit als de kamersensor ontbreekt. De buitentemperatuur
   wordt alleen gemeten en getoond.
 - Voedingsspanning: de INA226 meet de 12 V-ingang (30 s gemiddeld, zodat de inschakelpiek van de PTC niet meetelt).
-  Onder 11,5 V gaat de verwarmer uit, onder 11,3 V ook de mat; weer aan bij 0,4 V hoger. Dit is een vangnet onder
-  de vaste 12,2 V van de Orion. Fase 2 (24 V-accu in de schuur) vraagt een 24 V-meting op GPIO 33 en grenzen voor
+  Onder 11,5 V gaat de verwarmer uit, weer aan bij 11,9 V. Dit is een vangnet onder de vaste 12,2 V van de Orion
+  (stroomgrens of storing). De mat heeft geen spanningsgrens meer (2-12-2026): de Orion levert altijd 12,2 V. Fase 2 (24 V-accu in de schuur) vraagt een 24 V-meting op GPIO 33 en grenzen voor
   die accu: zie `VOEDING.md`. De oude grenzen 12,2 en 12,0 V waren voor een 12 V-loodaccu direct op de controller.
   De instellingen worden onthouden (restore_value): na een eerdere flash met de oude waarden in de webinterface
   aanpassen.

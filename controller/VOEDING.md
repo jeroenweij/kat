@@ -118,7 +118,7 @@ De schuur ligt hemelsbreed ongeveer 7 m van de chalet, gemeten in Google Maps. O
 
 ### Instellen en controleren
 
-- **Afschakelgrenzen in de config (keuze, 9-11-2026):** kachel uit onder **11,5 V**, mat uit onder **11,3 V**. Ze gaan weer aan bij 0,4 V hoger, dus bij 11,9 en 11,7 V.
+- **Afschakelgrens in de config (keuze, 9-11-2026):** kachel uit onder **11,5 V**, weer aan bij 11,9 V. De grens voor de mat (11,3 V) is vervallen (2-12-2026): de Orion levert altijd 12,2 V, dus die zou alleen bij een storing iets doen, en dan is het beter dat de mat blijft werken. De kachelgrens blijft, zodat een overbelaste Orion eerst de kachel laat vallen.
   - Dit is een vangnet onder de vaste 12,2 V van de Orion. Met de oude grenzen (12,2 en 12,0 V, voor een 12 V-loodaccu) zou de kachel op de normale uitgangsspanning al afvallen.
   - De waarden worden onthouden (restore_value). Is de ESP32 al eerder geflasht, pas ze dan in de webinterface aan.
   - Meet wat de INA226 ziet terwijl de kachel aan staat. Dat moet ruim boven 11,9 V blijven.
@@ -186,7 +186,7 @@ De ESP32 moet dan de 24 V meten. Aan de 12 V-kant zie je een lege accu niet aank
 | Lood 2 x 12 V | ~24,2 V | ~23,8 V |
 | LiFePO4 8s | ~25,6 V | ~24,8 V |
 
-Met de netvoeding als noodstroom komen deze grenzen alleen in beeld als ook het net wegvalt. De 12 V-grenzen (11,5 en 11,3 V) blijven als vangnet staan.
+Met de netvoeding als noodstroom komen deze grenzen alleen in beeld als ook het net wegvalt. De 12 V-grens voor de kachel (11,5 V) blijft als vangnet staan. De grenzen in deze tabel horen op de 24 V-meting van fase 2.
 
 ### Zonnepaneel en lader
 

@@ -168,8 +168,8 @@ Per segment: MAT+ op pin 1 via de bimetaalschakelaar op P1, segment-min op pin 2
 - [ ] **[jij]** Streefwaarden in de webinterface instellen. Standaard:
       - mat 32 °C als de kamer onder 15 °C is, anders 20 °C;
       - verwarmer onder 10 °C (de ventilator op J5 draait mee, plus 60 s na).
-- [ ] **[jij + Claude]** Spanningsgrenzen controleren met de Orion als voeding: verwarmer uit onder 11,5 V, mat uit
-      onder 11,3 V. Meten wat de INA226 ziet met de verwarmer aan; die moet ruim boven 11,9 V blijven, anders
+- [ ] **[jij + Claude]** Spanningsgrenzen controleren met de Orion als voeding: verwarmer uit onder 11,5 V (de mat
+      heeft geen grens meer). Meten wat de INA226 ziet met de verwarmer aan; die moet ruim boven 11,9 V blijven, anders
       valt de verwarmer af of komt hij niet terug.
 
 ## 8. Plaatsen in het chalet

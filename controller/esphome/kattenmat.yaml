@@ -1,7 +1,8 @@
 # Kattenchalet: controller voor de verwarmde mat (5 segmenten), PTC-verwarmer en de ventilator van de verwarmer.
 # Voeding (9-11-2026): 24 V uit de schuur, in de chalet naar vaste 12,2 V (Orion-Tr 24/12-20), zie ../VOEDING.md.
-# Bij lage voedingsspanning valt eerst de verwarmer af, dan de mat. De grenzen staan nu laag, als vangnet
-# onder de 12,2 V van de Orion; in fase 2 (accu van 24 V in de schuur) volgt een 24 V-meting.
+# De Orion levert altijd 12,2 V, dus de mat heeft geen spanningsgrens meer (2-12-2026). Alleen de verwarmer valt af
+# als de 12 V toch zakt (Orion in stroomgrens of storing), zodat de ESP en de mat blijven werken.
+# In fase 2 (accu van 24 V in de schuur) volgt een 24 V-meting op GPIO 33 voor de accu.
 # Hoort bij controller/kattenmat.kicad_sch. Webinterface op http://kattenmat.local (zonder inlog).
 #
 # Veiligheid: de ESP regelt zelfstandig; wifi is alleen om mee te kijken en in te stellen.
@@ -79,10 +80,7 @@ globals:
   - id: kamer_koud
     type: bool
     initial_value: "true"
-  - id: bat_ok_mat             # accu vol genoeg voor de mat (hysterese 0,4 V)
-    type: bool
-    initial_value: "true"
-  - id: bat_ok_kachel          # accu vol genoeg voor de verwarmer (hysterese 0,4 V)
+  - id: bat_ok_kachel          # 12 V hoog genoeg voor de verwarmer (hysterese 0,4 V)
     type: bool
     initial_value: "true"
   - id: kachel_on
@@ -132,7 +130,7 @@ sensor:
       name: "Mat vermogen"
     bus_voltage:
       id: v_ina
-      name: "Accuspanning"
+      name: "Voedingsspanning"
       accuracy_decimals: 2
       filters:
         - sliding_window_moving_average:   # 30 s middelen: inschakelpiek PTC niet meetellen
@@ -147,7 +145,7 @@ sensor:
 
   - platform: adc
     id: v_12
-    name: "Accuspanning (ADC, reserve)"
+    name: "Voedingsspanning (ADC, reserve)"
     pin: GPIO33
     attenuation: 12db
     update_interval: 10s
@@ -178,7 +176,7 @@ sensor:
 
 number:
   - platform: template
-    id: mat_sp_koud               # nieuwe id (was mat_sp, 34 °C), zodat de nieuwe beginwaarde ook na een eerdere flash geldt
+    id: mat_sp_koud               # was mat_sp, 34 °C. Opgeslagen waarden horen bij de naam: een nieuwe naam begint op initial_value
     name: "Mat streefwaarde (kamer koud)"
     optimistic: true
     restore_value: true
@@ -208,7 +206,7 @@ number:
     step: 5
     unit_of_measurement: "s"
   - platform: template
-    id: kachel_max_pct            # nieuwe id (was kachel_max, 100 %), zodat de nieuwe beginwaarde ook na een eerdere flash geldt
+    id: kachel_max_pct            # was kachel_max, 100 %
     name: "Verwarmer maximaal vermogen"
     optimistic: true
     restore_value: true
@@ -240,20 +238,10 @@ number:
 
   - platform: template
     id: bat_kachel_min
-    name: "Verwarmer uit onder accuspanning"
+    name: "Verwarmer uit onder voedingsspanning"
     optimistic: true
     restore_value: true
-    initial_value: 11.5           # vangnet onder de vaste 12,2 V van de Orion (aan bij 11,9). Was 12,2 voor een 12 V-loodaccu
-    min_value: 11.0
-    max_value: 13.5
-    step: 0.05
-    unit_of_measurement: "V"
-  - platform: template
-    id: bat_mat_min
-    name: "Mat uit onder accuspanning"
-    optimistic: true
-    restore_value: true
-    initial_value: 11.3           # vangnet (aan bij 11,7). Was 12,0 voor een 12 V-loodaccu
+    initial_value: 11.5           # vangnet onder de vaste 12,2 V van de Orion (aan bij 11,9)
     min_value: 11.0
     max_value: 13.5
     step: 0.05
@@ -300,8 +288,7 @@ text_sensor:
       for (int i = 0; i < 5; i++) if (f[i]) s += "segment " + std::to_string(i + 1) + " uit; ";
       if (!id(mat_aan).state) s += "mat handmatig uit; ";
       else if (!id(kamer_koud)) s += "mat op ruststand (kamer warm genoeg); ";
-      if (!id(bat_ok_mat)) s += "ACCU LEEG: mat en verwarmer uit; ";
-      else if (!id(bat_ok_kachel)) s += "accu laag: verwarmer uit; ";
+      if (!id(bat_ok_kachel)) s += "voedingsspanning laag: verwarmer uit; ";
       if (std::isnan(id(t_room).state)) s += "kamersensor ontbreekt; ";
       if (std::isnan(id(t_out).state)) s += "buitensensor ontbreekt; ";
       return s.empty() ? std::string("OK") : s;
@@ -372,17 +359,15 @@ interval:
             id(pid_4)->reset_integral_term(); id(pid_5)->reset_integral_term();
           }
 
-          // accu: eerst valt de verwarmer af, daarna de mat. INA226 is leidend, de ADC is reserve.
+          // voedingsspanning: alleen de verwarmer valt af. INA226 is leidend, de ADC is reserve.
           float vb = std::isnan(id(v_ina).state) ? id(v_12).state : id(v_ina).state;
           if (!std::isnan(vb)) {
             if (vb < id(bat_kachel_min).state) id(bat_ok_kachel) = false;
             else if (vb > id(bat_kachel_min).state + 0.4f) id(bat_ok_kachel) = true;
-            if (vb < id(bat_mat_min).state) id(bat_ok_mat) = false;
-            else if (vb > id(bat_mat_min).state + 0.4f) id(bat_ok_mat) = true;
           }
 
           // hoofdschakelaar
-          bool on = id(mat_aan).state && id(mat_ok) && id(bat_ok_mat);
+          bool on = id(mat_aan).state && id(mat_ok);
           if (on && !id(mat_actief)) {
             // geen opgebouwde integraal meenemen uit de rustperiode
             id(pid_1)->reset_integral_term(); id(pid_2)->reset_integral_term(); id(pid_3)->reset_integral_term();
