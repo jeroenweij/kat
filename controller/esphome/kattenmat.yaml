@@ -38,6 +38,9 @@ captive_portal:
 api:
   encryption:
     key: !secret api_key
+  # Geen Home Assistant gekoppeld: zonder dit herstart de ESP elke 15 min als er geen API-client is, en knippert
+  # de status-LED (waarschuwing "geen client"). 0s zet beide uit (2-12-2026).
+  reboot_timeout: 0s
 
 ota:
   - platform: esphome
