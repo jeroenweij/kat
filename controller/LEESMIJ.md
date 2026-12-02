@@ -59,7 +59,7 @@ Matconnector J4 (12-polig): 1 MAT+ (via de bimetaalschakelaar in de mat), 2-6 se
 - Ruimteverwarmer, zachte start: de verwarmer gaat via PWM (LEDC, 20 kHz op GPIO 23) en loopt na elke inschakeling
   in 60 s op van 30 % naar het maximum (instelbaar, 0 = uit; maximum standaard 65 %, keuze 2-12-2026, tot de verwarmeruitgang op 100 % getest is). Dit beperkt de inschakelpiek
   voor de 24 V-voeding van 250 W. Zie `VOEDING.md`.
-- Ruimteverwarmer (PTC): aan onder de streefwaarde (standaard 8 °C, aan onder 7,5 en uit boven 9 °C), minimaal 2 min
+- Ruimteverwarmer (PTC): aan onder de streefwaarde (standaard 10 °C sinds 2-12-2026, was 8; aan onder 9,5 en uit boven 11 °C), minimaal 2 min
   tussen schakelen, maximaal 60 min aan en dan 10 min pauze; uit als de kamersensor ontbreekt. De buitentemperatuur
   wordt alleen gemeten en getoond.
 - Voedingsspanning: de INA226 meet de 12 V-ingang (30 s gemiddeld, zodat de inschakelpiek van de PTC niet meetelt).

@@ -222,7 +222,7 @@ number:
     name: "Ruimteverwarmer streefwaarde"
     optimistic: true
     restore_value: true
-    initial_value: 8
+    initial_value: 10             # keuze gebruiker 2-12-2026 (was 8): iets warmer voor de oudere kat
     min_value: 0
     max_value: 15
     step: 0.5
@@ -403,7 +403,7 @@ interval:
             mocht[i] = mag;
           }
 
-  # Ruimteverwarmer (PTC): aan onder de streefwaarde (standaard 8 °C) met hysterese, max. 60 min aan, dan 10 min pauze.
+  # Ruimteverwarmer (PTC): aan onder de streefwaarde (standaard 10 °C) met hysterese, max. 60 min aan, dan 10 min pauze.
   # De ventilator op J5 draait mee zolang het element stroom krijgt, plus 60 s nadraaien.
   # Zachte start: na elke inschakeling loopt de PWM in "zachte start" seconden op van 30 % naar het maximum.
   - interval: 1s
