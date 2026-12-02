@@ -178,7 +178,7 @@ Per segment: MAT+ op pin 1 via de bimetaalschakelaar op P1, segment-min op pin 2
 - [ ] Antenne (u.FL) naar een plek met wifi-bereik; wifisignaal controleren in de webinterface (beter dan −75 dBm).
 - [ ] 24-uurstest: logboek van temperaturen, stroom en accuspanning bekijken. **[Claude]** beoordeelt de regeling
       en de beveiligingen.
-- [ ] Optioneel: koppelen met Home Assistant (de API met versleuteling staat al aan).
+- [ ] Optioneel: koppelen met Home Assistant (eerst de API weer aanzetten in `kattenmat.yaml`, met `reboot_timeout: 0s`).
 
 ## 9. Afronden
 

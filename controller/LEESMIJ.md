@@ -2,7 +2,7 @@
 
 Een ESP32 regelt de 5 matsegmenten elk apart, plus de PTC-verwarmer van 12 V / 100 W en de ventilator.
 Voeding: 24 V uit de schuur, in de chalet omgezet naar een vaste 12,2 V (zie `VOEDING.md`). Geen 230 V bij de chalet.
-Monitoren en instellen via de webinterface of via Home Assistant.
+Monitoren en instellen via de webinterface. De ESPHome-API staat uit (2-12-2026); tijdelijk aanzetten in `kattenmat.yaml` om te debuggen met `esphome logs` of voor Home Assistant.
 
 ## Bestanden
 
