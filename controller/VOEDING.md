@@ -94,7 +94,7 @@ schuur                   kabel 2 x 2,5 mm², ~7-10 m          chalet (bovenkamer
   - "Verwarmer zachte start" (standaard 60 s, 0 = uit);
   - "Verwarmer maximaal vermogen" (standaard 65 % sinds 2-12-2026, tot de verwarmeruitgang op 100 % getest is).
   - De gemiddelde stroom blijft daardoor tijdens het opwarmen laag. De piekstroom per PWM-puls blijft wel even hoog, maar die vangen de condensatoren en de regeling van de Orion op (aanname).
-- **Kachel (keuze 2-12-2026, besteld):** BuyWeek PTC-ventilatorkachel 12 V 100 W, 60 x 60 x 42 mm (Amazon B0BGJ4PT8Z). Het element gaat op J2 (PWM), de ventilator apart op J5 met een vaste 12 V: hij draait mee zolang het element stroom krijgt, plus 60 s. Controleer bij levering of er 4 draden uit komen; zijn het er 2, maak de ventilatordraden dan los van het element. Zet een thermische zekering (ca. 120-150 °C) op het aluminium, in serie met het element.
+- **Kachel (keuze 2-12-2026, besteld):** BuyWeek PTC-ventilatorkachel 12 V 100 W, 60 x 60 x 42 mm (Amazon B0BGJ4PT8Z). Het element gaat op J2 (PWM), de ventilator apart op J5 met een vaste 12 V: hij draait mee zolang het element stroom krijgt, plus 30 s. Controleer bij levering of er 4 draden uit komen; zijn het er 2, maak de ventilatordraden dan los van het element. Zet een thermische zekering (ca. 120-150 °C) op het aluminium, in serie met het element.
 - **Test:** zet de kachel bij de eerste vorst een keer aan en kijk of alles blijft draaien. Gaat de voeding toch in hiccup, verleng dan de zachte start of verlaag het maximale vermogen, bijvoorbeeld naar 80 %.
 
 ### Kabel schuur naar chalet

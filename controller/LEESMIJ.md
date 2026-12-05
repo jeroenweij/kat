@@ -50,7 +50,7 @@ Matconnector J4 (12-polig): 1 MAT+ (via de bimetaalschakelaar in de mat), 2-6 se
   "Mat streefwaarde (kamer warm)" (standaard 20 °C), zodat de kat nooit op een koude mat ligt. Zonder kamersensor
   de warme stand. Bij elke wissel wordt de integraal van de PID's gewist, zodat er geen doorschot is.
 - Ventilator van de verwarmer (keuze 2-12-2026): het PTC-element (4 draden, element en ventilator apart) gaat op
-  J2, de ventilator op J5 met een vaste 12 V. Hij draait zolang het element stroom krijgt en 60 s na. Dit vervangt
+  J2, de ventilator op J5 met een vaste 12 V. Hij draait zolang het element stroom krijgt en 30 s na. Dit vervangt
   de ventilator op hygrostaat. Een thermische zekering (ca. 120-150 °C) op het element, in serie, blijft nodig voor
   het geval de ventilator uitvalt.
 - Ruimteverwarmer, zachte start: de verwarmer gaat via PWM (LEDC, 20 kHz op GPIO 23) en loopt na elke inschakeling

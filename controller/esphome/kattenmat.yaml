@@ -389,7 +389,7 @@ interval:
           }
 
   # Ruimteverwarmer (PTC): aan onder de streefwaarde (standaard 10 °C) met hysterese, max. 60 min aan, dan 10 min pauze.
-  # De ventilator op J5 draait mee zolang het element stroom krijgt, plus 60 s nadraaien.
+  # De ventilator op J5 draait mee zolang het element stroom krijgt, plus 30 s nadraaien.
   # Zachte start: na elke inschakeling loopt de PWM in "zachte start" seconden op van 30 % naar het maximum.
   - interval: 1s
     then:
@@ -416,9 +416,10 @@ interval:
           id(heat_out).set_level(duty);
 
           // Ventilator van de verwarmer op J5 (keuze gebruiker 2-12-2026, vervangt de hygrostaat): altijd aan als
-          // het element stroom krijgt, en 60 s na, zodat het element niet zonder luchtstroom heet wordt.
+          // het element stroom krijgt, en 30 s na (5-12-2026, was 60 s), zodat het element niet zonder luchtstroom
+          // heet wordt.
           static uint32_t heat_last = 0;
           static bool ooit = false;
           if (duty > 0.0f) { heat_last = now; ooit = true; }
-          id(fan_on) = ooit && now - heat_last < 60000;
+          id(fan_on) = ooit && now - heat_last < 30000;
           if (id(fan_on)) id(fan_out).turn_on(); else id(fan_out).turn_off();
